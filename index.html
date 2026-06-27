@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر قطع غيار الموبايل</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap');
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0a0a0a;
+            color: #ffffff;
+            scroll-behavior: smooth;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #ffffff 0%, #888888 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .admin-modal {
+            background: rgba(0, 0, 0, 0.98);
+            backdrop-filter: blur(20px);
+        }
+
+        .file-upload-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload-wrapper input[type=file] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* تحسين القائمة المنسدلة */
+        select {
+            background-color: white !important;
+            color: black !important;
+            font-weight: bold !important;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* تنسيق مربعات الأقسام الملونة */
+        .cat-box {
+            padding: 12px 24px;
+            border-radius: 15px;
+            font-weight: 900;
+            color: white;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .cat-box:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        .cat-active {
+            border-color: #fff;
+            box-shadow: 0 0 15px rgba(255,255,255,0.5);
+            transform: scale(1.05);
+        }
+
+        /* تحسين البرونزي في الفوتر */
+        .bronze-text {
+            background: linear-gradient(135deg, #cd7f32 0%, #ffdf00 50%, #cd7f32 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="fixed top-0 w-full z-50 glass-effect">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div id="displayStoreName" class="text-xl md:text-2xl font-black tracking-tighter gradient-text uppercase">متجر القطع</div>
+            <div class="flex items-center gap-4">
+                <button onclick="openAdmin()" class="text-gray-400 hover:text-white transition text-sm">
+                    <i class="fas fa-user-shield ml-1"></i> لوحة المدير
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="pt-40 pb-20 px-6 relative overflow-hidden">
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-[#cd7f32]/10 blur-[120px] rounded-full -z-10"></div>
+        <div class="container mx-auto text-center">
+            <h1 id="heroStoreName" class="text-6xl md:text-8xl font-black mb-8 bronze-text uppercase tracking-tighter">مركز القطع الذكي</h1>
+            <p class="text-gray-400 text-xl max-w-2xl mx-auto leading-relaxed">الوجهة الأولى لأجود قطع غيار الهواتف الذكية الأصلية. دقة في الاختيار، سرعة في التوصيل، وضمان حقيقي.</p>
+        </div>
+    </section>
+
+    <!-- Categories Filter -->
+    <div class="container mx-auto px-6 mb-12">
+        <div id="categoryTabs" class="flex flex-wrap justify-center gap-3">
+            <!-- Dynamic Category Tabs -->
+        </div>
+    </div>
+
+    <!-- Store Section -->
+    <section id="store" class="py-10">
+        <div class="container mx-auto px-6">
+            <div id="categorizedContent">
+                <!-- Products grouped by category will appear here -->
+            </div>
+            <div id="noProducts" class="hidden text-center py-20 text-gray-600">
+                <i class="fas fa-box-open text-6xl mb-4 opacity-20"></i>
+                <p class="text-xl font-bold">لا توجد منتجات معروضة حالياً.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Footer -->
+    <footer class="py-20 bg-black border-t-4 border-[#cd7f32] mt-20 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#cd7f32] to-transparent opacity-50"></div>
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-4xl font-black mb-16 bronze-text text-center">مركز التواصل المباشر</h2>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8 items-stretch mb-20">
+                
+                <!-- Owner Info -->
+                <div class="glass-effect p-8 rounded-[2.5rem] border-t-2 border-[#cd7f32]/30">
+                    <div class="bg-blue-500/20 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-user-tie text-3xl text-blue-500"></i>
+                    </div>
+                    <h3 class="text-gray-500 text-xs font-bold mb-2 uppercase tracking-widest">إدارة المركز</h3>
+                    <p id="footerOwnerName" class="text-2xl font-black bronze-text">---</p>
+                </div>
+
+                <!-- WhatsApp Info -->
+                <div class="glass-effect p-8 rounded-[2.5rem] border-t-2 border-[#cd7f32]/30">
+                    <div class="bg-green-500/20 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <i class="fab fa-whatsapp text-3xl text-green-500"></i>
+                    </div>
+                    <h3 class="text-gray-500 text-xs font-bold mb-2 uppercase tracking-widest">خدمة العملاء</h3>
+                    <p id="footerWhatsapp" class="text-2xl font-black text-white" dir="ltr">---</p>
+                    <div id="qrWhatsappContainer" class="mt-6 hidden">
+                        <img id="qrWhatsappImg" src="" class="w-40 h-40 mx-auto rounded-3xl border-4 border-[#cd7f32] shadow-2xl">
+                        <p class="text-[10px] mt-3 text-[#cd7f32] font-bold">باركود الواتساب</p>
+                    </div>
+                </div>
+
+                <!-- Telegram Info -->
+                <div class="glass-effect p-8 rounded-[2.5rem] border-t-2 border-[#cd7f32]/30">
+                    <div class="bg-sky-500/20 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <i class="fab fa-telegram-plane text-3xl text-sky-500"></i>
+                    </div>
+                    <h3 class="text-gray-500 text-xs font-bold mb-2 uppercase tracking-widest">الدعم الفني</h3>
+                    <p id="footerTelegram" class="text-2xl font-black text-white">---</p>
+                    <div id="qrTelegramContainer" class="mt-6 hidden">
+                        <img id="qrTelegramImg" src="" class="w-40 h-40 mx-auto rounded-3xl border-4 border-[#cd7f32] shadow-2xl">
+                        <p class="text-[10px] mt-3 text-[#cd7f32] font-bold">باركود التليجرام</p>
+                    </div>
+                </div>
+
+                <!-- Store Info -->
+                <div class="glass-effect p-8 rounded-[2.5rem] border-t-2 border-[#cd7f32]/30">
+                    <div class="bg-yellow-500/20 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-store text-3xl text-yellow-500"></i>
+                    </div>
+                    <h3 class="text-gray-500 text-xs font-bold mb-2 uppercase tracking-widest">تأسيس المركز</h3>
+                    <p id="displayYear" class="text-3xl font-black bronze-text">2024</p>
+                </div>
+
+            </div>
+
+            <!-- Main Bronze Name -->
+            <div class="py-10 border-t border-white/5">
+                <h2 id="footerStoreName" class="text-5xl md:text-7xl font-black bronze-text mb-4">مركز القطع الذكي</h2>
+                <p class="text-gray-500 text-sm font-bold tracking-[0.5em] uppercase">قطاع غيار الهواتف الأصلية</p>
+            </div>
+            
+            <p class="mt-10 text-gray-700 text-[10px]">© جميع الحقوق محفوظة لمركز القطع الذكي للخدمات التقنية</p>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 z-[110] admin-modal hidden flex items-center justify-center p-6">
+        <div class="glass-effect p-8 rounded-[2.5rem] w-full max-w-md">
+            <h2 class="text-2xl font-black mb-6 text-center">دخول المدير</h2>
+            <div class="space-y-4">
+                <input type="text" id="loginUser" placeholder="اسم المستخدم" class="w-full bg-white/5 border border-gray-800 rounded-2xl px-5 py-4 focus:border-white outline-none transition">
+                <input type="password" id="loginPass" placeholder="كلمة المرور" class="w-full bg-white/5 border border-gray-800 rounded-2xl px-5 py-4 focus:border-white outline-none transition">
+                <button onclick="checkLogin()" class="w-full bg-white text-black font-black py-4 rounded-2xl hover:bg-gray-200 transition">دخول</button>
+                <button onclick="closeLogin()" class="w-full text-gray-500 text-sm">إلغاء</button>
+                <button onclick="resetAuth()" class="w-full text-red-500/50 text-[10px] mt-4">نسيت كلمة المرور؟ (إعادة تعيين)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal -->
+    <div id="adminPanel" class="fixed inset-0 z-[100] admin-modal hidden overflow-y-auto">
+        <div class="container mx-auto px-6 py-10">
+            <div class="flex justify-between items-center mb-12">
+                <h2 class="text-3xl font-black">لوحة التحكم</h2>
+                <button onclick="closeAdmin()" class="bg-white/10 text-white px-6 py-2 rounded-full font-bold">إغلاق</button>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-10">
+                
+                <!-- Settings Column -->
+                <div class="space-y-8">
+                    <!-- Store Settings -->
+                    <div class="glass-effect p-8 rounded-[2rem]">
+                        <h3 class="text-xl font-bold mb-6 text-blue-400"><i class="fas fa-cog ml-2"></i> إعدادات المتجر والتواصل</h3>
+                        <div class="space-y-4">
+                            <input type="text" id="setStoreName" placeholder="اسم المتجر" class="w-full bg-white/5 border border-gray-800 rounded-xl px-4 py-3 outline-none focus:border-white">
+                            <input type="text" id="setOwnerName" placeholder="اسم صاحب المتجر" class="w-full bg-white/5 border border-gray-800 rounded-xl px-4 py-3 outline-none focus:border-white">
+                            <input type="text" id="setYear" placeholder="السنة" class="w-full bg-white/5 border border-gray-800 rounded-xl px-4 py-3 outline-none focus:border-white">
+                            <input type="text" id="setWhatsapp" placeholder="رقم الواتساب" class="w-full bg-white/5 border border-gray-800 rounded-xl px-4 py-3 outline-none focus:border-white">
+                            <input type="text" id="setTelegram" placeholder="يوزر التليجرام" class="w-full bg-white/5 border border-gray-800 rounded-xl px-4 py-3 outline-none focus:border-white">
+                            
+                            <!-- QR Uploads -->
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="file-upload-wrapper">
+                                    <button class="w-full bg-green-500/10 border border-green-500/20 py-3 rounded-xl text-xs">رفع باركود واتساب</button>
+                                    <input type="file" accept="image/*" onchange="uploadQR(this, 'whatsapp')">
+                                </div>
+                                <div class="file-upload-wrapper">
+                                    <button class="w-full bg-sky-500/10 border border-sky-500/20 py-3 rounded-xl text-xs">رفع باركود تليجرام</button>
+                                    <input type="file" accept="image/*" onchange="uploadQR(this, 'telegram')">
+                                </div>
+                            </div>
+                            
+                            <button onclick="saveSettings()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold mt-4">حفظ الإعدادات</button>
+                        </div>
+                    </div>
+
+                    <!-- Security Settings -->
+                    <div class="glass-effect p-8 rounded-[2rem]">
+                        <h3 class="text-xl font-bold mb-6 text-red-400"><i class="fas fa-shield-alt ml-2"></i> إعدادات الأمان</h3>
+                        <div class="space-y-4">
+                            <input type="text" id="newAdminUser" placeholder="اسم مستخدم جديد" class="w-full bg-white/5 border border-gray-800 rounded-xl px-4 py-3 outline-none focus:border-white">
+                            <input type="password" id="newAdminPass" placeholder="كلمة مرور جديدة" class="w-full bg-white/5 border border-gray-800 rounded-xl px-4 py-3 outline-none focus:border-white">
+                            <button onclick="saveSecurity()" class="w-full bg-red-600 text-white py-3 rounded-xl font-bold">تحديث بيانات الدخول</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Products & Categories Column -->
+                <div class="space-y-8">
+                    <!-- Categories Management -->
+                    <div class="glass-effect p-8 rounded-[2rem]">
+                        <h3 class="text-xl font-bold mb-6 text-yellow-400"><i class="fas fa-list ml-2"></i> إدارة الأقسام</h3>
+                        <div class="flex gap-2 mb-4">
+                            <input type="text" id="newCatName" placeholder="اسم القسم" class="flex-1 bg-white/5 border border-gray-800 rounded-xl px-4 py-3 outline-none focus:border-white">
+                            <button onclick="addCategory()" class="bg-yellow-600 px-6 rounded-xl font-bold">إضافة</button>
+                        </div>
+                        <div id="categoriesList" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Add Product Form -->
+                    <div class="glass-effect p-8 rounded-[2rem]">
+                        <h3 class="text-xl font-bold mb-6 text-green-400"><i class="fas fa-plus ml-2"></i> إضافة قطعة غيار</h3>
+                        <form id="productForm" class="space-y-4">
+                            <select id="pCategory" class="w-full rounded-xl px-4 py-3 outline-none border border-gray-300"></select>
+                            <input type="text" id="pName" placeholder="اسم القطعة" class="w-full bg-white/5 border border-gray-800 rounded-xl px-4 py-3 outline-none focus:border-white" required>
+                            <div class="grid grid-cols-2 gap-4">
+                                <input type="number" id="pPrice" placeholder="السعر" class="w-full bg-white/5 border border-gray-800 rounded-xl px-4 py-3 outline-none focus:border-white" required>
+                                <input type="number" id="pStock" placeholder="الكمية" class="w-full bg-white/5 border border-gray-800 rounded-xl px-4 py-3 outline-none focus:border-white" required>
+                            </div>
+                            <div class="file-upload-wrapper">
+                                <button type="button" class="w-full bg-white/5 border border-dashed border-gray-700 py-6 rounded-xl text-gray-500">رفع صورة القطعة (Browse)</button>
+                                <input type="file" accept="image/*" onchange="previewProductImage(this)">
+                            </div>
+                            <input type="hidden" id="pImageData">
+                            <button type="submit" class="w-full bg-green-600 text-white py-4 rounded-xl font-bold">إضافة للمتجر</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Admin Table -->
+                <div class="lg:col-span-2">
+                    <div class="glass-effect rounded-[2rem] overflow-hidden">
+                        <table class="w-full text-right">
+                            <thead class="bg-white/5 text-gray-400 text-xs">
+                                <tr>
+                                    <th class="p-4">المنتج</th>
+                                    <th class="p-4 text-center">القسم</th>
+                                    <th class="p-4 text-center">السعر</th>
+                                    <th class="p-4 text-center">الكمية</th>
+                                    <th class="p-4 text-center">إجراء</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Models
+        let products = [];
+        let categories = [];
+        let settings = {};
+        let auth = {};
+        let activeCategory = "الكل";
+        const API_URL = "/api";
+
+        // API Helper Functions
+        async function fetchData(endpoint) {
+            const res = await fetch(`${API_URL}${endpoint}`);
+            return await res.json();
+        }
+
+        async function postData(endpoint, data) {
+            const res = await fetch(`${API_URL}${endpoint}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            return await res.json();
+        }
+
+        async function putData(endpoint, data) {
+            const res = await fetch(`${API_URL}${endpoint}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            return await res.json();
+        }
+
+        async function deleteData(endpoint) {
+            await fetch(`${API_URL}${endpoint}`, { method: 'DELETE' });
+        }
+
+        // Load all data from API
+        async function loadAllData() {
+            products = await fetchData('/products');
+            const catData = await fetchData('/categories');
+            categories = catData.map(c => c.name);
+            settings = await fetchData('/settings');
+            auth = await fetchData('/auth');
+            renderAll();
+            applySettings();
+        }
+
+        // Functions
+        function applySettings() {
+            document.getElementById('displayStoreName').innerText = settings.name;
+            document.getElementById('heroStoreName').innerText = settings.name;
+            
+            // تحديث اسم المتجر في الأسفل مع الحفاظ على التنسيق
+            const footName = document.getElementById('footerStoreName');
+            footName.innerText = settings.name;
+            footName.classList.add('bronze-text');
+
+            document.getElementById('footerOwnerName').innerText = settings.owner;
+            document.getElementById('footerWhatsapp').innerText = settings.whatsapp;
+            document.getElementById('footerTelegram').innerText = "@" + settings.telegram;
+            document.getElementById('displayYear').innerText = settings.year;
+
+            // QR Codes
+            if(settings.qrWhatsapp) {
+                document.getElementById('qrWhatsappImg').src = settings.qrWhatsapp;
+                document.getElementById('qrWhatsappContainer').classList.remove('hidden');
+            }
+            if(settings.qrTelegram) {
+                document.getElementById('qrTelegramImg').src = settings.qrTelegram;
+                document.getElementById('qrTelegramContainer').classList.remove('hidden');
+            }
+
+            // Inputs
+            document.getElementById('setStoreName').value = settings.name;
+            document.getElementById('setOwnerName').value = settings.owner;
+            document.getElementById('setYear').value = settings.year;
+            document.getElementById('setWhatsapp').value = settings.whatsapp;
+            document.getElementById('setTelegram').value = settings.telegram;
+        }
+
+        async function saveSettings() {
+            settings.name = document.getElementById('setStoreName').value;
+            settings.owner = document.getElementById('setOwnerName').value;
+            settings.year = document.getElementById('setYear').value;
+            settings.whatsapp = document.getElementById('setWhatsapp').value;
+            settings.telegram = document.getElementById('setTelegram').value;
+            await putData('/settings', settings);
+            applySettings();
+            alert('تم حفظ الإعدادات!');
+        }
+
+        async function uploadQR(input, type) {
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onloadend = async function() {
+                if(type === 'whatsapp') settings.qrWhatsapp = reader.result;
+                if(type === 'telegram') settings.qrTelegram = reader.result;
+                await putData('/settings', settings);
+                applySettings();
+                alert('تم رفع الباركود بنجاح!');
+            }
+            if(file) reader.readAsDataURL(file);
+        }
+
+        function previewProductImage(input) {
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onloadend = function() {
+                document.getElementById('pImageData').value = reader.result;
+            }
+            if(file) reader.readAsDataURL(file);
+        }
+
+        async function addCategory() {
+            const name = document.getElementById('newCatName').value.trim();
+            if(name && !categories.includes(name)) {
+                await postData('/categories', { name });
+                document.getElementById('newCatName').value = "";
+                await loadAllData();
+            }
+        }
+
+        async function deleteCategory(idx) {
+            if(confirm('سيتم حذف القسم، هل أنت متأكد؟')) {
+                const catData = await fetchData('/categories');
+                const catToDelete = catData[idx];
+                await deleteData(`/categories/${catToDelete.id}`);
+                await loadAllData();
+            }
+        }
+
+        async function saveSecurity() {
+            const u = document.getElementById('newAdminUser').value.trim();
+            const p = document.getElementById('newAdminPass').value.trim();
+            if(u && p) {
+                auth.user = u;
+                auth.pass = p;
+                await putData('/auth', auth);
+                alert('تم تحديث بيانات الدخول!');
+            }
+        }
+
+        function setFilter(cat) {
+            activeCategory = cat;
+            renderAll();
+        }
+
+        function getCategoryColor(index) {
+            const colors = [
+                '#3b82f6', '#ef4444', '#10b981', '#f59e0b', 
+                '#8b5cf6', '#ec4899', '#06b6d4', '#4ade80',
+                '#f87171', '#fbbf24', '#a78bfa', '#2dd4bf'
+            ];
+            return colors[index % colors.length];
+        }
+
+        function renderAll() {
+            // Filter Tabs
+            const tabs = document.getElementById('categoryTabs');
+            tabs.innerHTML = `
+                <div onclick="setFilter('الكل')" class="cat-box ${activeCategory === 'الكل' ? 'cat-active' : ''}" style="background: #333;">
+                    الكل
+                </div>`;
+            
+            categories.forEach((cat, idx) => {
+                const color = getCategoryColor(idx);
+                tabs.innerHTML += `
+                    <div onclick="setFilter('${cat}')" class="cat-box ${activeCategory === cat ? 'cat-active' : ''}" style="background: ${color};">
+                        ${cat}
+                    </div>`;
+            });
+
+            // Admin Categories
+            const catList = document.getElementById('categoriesList');
+            const pCatSelect = document.getElementById('pCategory');
+            catList.innerHTML = "";
+            pCatSelect.innerHTML = "<option value=''>اختر القسم...</option>";
+            categories.forEach((cat, idx) => {
+                catList.innerHTML += `
+                    <div class="flex justify-between items-center bg-white/5 p-3 rounded-xl">
+                        <span>${cat}</span>
+                        <button onclick="deleteCategory(${idx})" class="text-red-500 text-xs">حذف</button>
+                    </div>
+                `;
+                pCatSelect.innerHTML += `<option value="${cat}">${cat}</option>`;
+            });
+
+            // Products
+            const filtered = activeCategory === 'الكل' ? products : products.filter(p => p.category === activeCategory);
+            const content = document.getElementById('categorizedContent');
+            const noProd = document.getElementById('noProducts');
+            content.innerHTML = "";
+
+            if(filtered.length === 0) {
+                noProd.classList.remove('hidden');
+            } else {
+                noProd.classList.add('hidden');
+                const groups = activeCategory === 'الكل' ? [...new Set(filtered.map(p => p.category))] : [activeCategory];
+                
+                groups.forEach(groupName => {
+                    const groupProds = filtered.filter(p => p.category === groupName);
+                    if(groupProds.length > 0) {
+                        content.innerHTML += `<h3 class="text-2xl font-black mt-12 mb-6 border-r-4 border-white pr-4">${groupName}</h3>`;
+                        let grid = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">`;
+                        groupProds.forEach(p => {
+                            const isOut = p.stock <= 0;
+                            grid += `
+                                <div class="glass-effect rounded-[2rem] overflow-hidden card-hover transition-all duration-300">
+                                    <div class="h-48 bg-white/5 flex items-center justify-center relative">
+                                        <img src="${p.image || 'https://images.unsplash.com/photo-1597733336794-12d05021d510?q=80&w=500'}" class="max-h-full max-w-full object-contain p-4 ${isOut ? 'grayscale opacity-30' : ''}">
+                                        ${isOut ? '<span class="absolute top-4 right-4 bg-red-600 text-[10px] px-3 py-1 rounded-full font-black shadow-xl">نفدت الكمية</span>' : ''}
+                                    </div>
+                                    <div class="p-6">
+                                        <h4 class="font-black text-lg mb-2 h-14 overflow-hidden">${p.name}</h4>
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-2xl font-black">${Number(p.price).toLocaleString()} <span class="text-[10px] opacity-50">ر.س</span></span>
+                                            ${isOut ? '<span class="text-red-500 text-xs font-bold">غير متوفر</span>' : `<span class="text-green-500 text-xs font-bold">متوفر: ${p.stock}</span>`}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        grid += `</div>`;
+                        content.innerHTML += grid;
+                    }
+                });
+            }
+
+            // Admin Table
+            const table = document.getElementById('adminTableBody');
+            table.innerHTML = "";
+            products.forEach((p, idx) => {
+                table.innerHTML += `
+                    <tr class="border-b border-white/5 text-sm">
+                        <td class="p-4 font-bold">${p.name}</td>
+                        <td class="p-4 text-center text-gray-400">${p.category}</td>
+                        <td class="p-4 text-center font-black">${p.price}</td>
+                        <td class="p-4 text-center ${p.stock <= 0 ? 'text-red-500' : 'text-green-500'} font-bold">${p.stock}</td>
+                        <td class="p-4 text-center">
+                            <button onclick="deleteProduct(${p.id})" class="text-red-500"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        document.getElementById('productForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newP = {
+                category: document.getElementById('pCategory').value,
+                name: document.getElementById('pName').value,
+                price: document.getElementById('pPrice').value,
+                stock: parseInt(document.getElementById('pStock').value),
+                image: document.getElementById('pImageData').value
+            };
+            if(!newP.category) return alert('اختر القسم أولاً');
+            await postData('/products', newP);
+            e.target.reset();
+            document.getElementById('pImageData').value = "";
+            await loadAllData();
+            alert('تمت الإضافة!');
+        });
+
+        async function deleteProduct(id) {
+            if(confirm('حذف هذا المنتج؟')) {
+                await deleteData(`/products/${id}`);
+                await loadAllData();
+            }
+        }
+
+        function openAdmin() { document.getElementById('loginModal').classList.remove('hidden'); }
+        function closeLogin() { document.getElementById('loginModal').classList.add('hidden'); }
+        function closeAdmin() { document.getElementById('adminPanel').classList.add('hidden'); }
+
+        function checkLogin() {
+            const u = document.getElementById('loginUser').value.trim();
+            const p = document.getElementById('loginPass').value.trim();
+            if(u === auth.user && p === auth.pass) {
+                closeLogin();
+                document.getElementById('adminPanel').classList.remove('hidden');
+                document.getElementById('loginUser').value = "";
+                document.getElementById('loginPass').value = "";
+            } else {
+                alert('بيانات خاطئة!');
+            }
+        }
+
+        async function resetAuth() {
+            if(confirm('إعادة تعيين بيانات الدخول؟')) {
+                auth.user = "admin";
+                auth.pass = "admin123";
+                await putData('/auth', auth);
+                alert('تمت الاستعادة لـ admin / admin123');
+            }
+        }
+
+        // Init
+        loadAllData();
+    </script>
+</body>
+</html>
